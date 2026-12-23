@@ -22,6 +22,8 @@
 - React + TypeScript + Vite, Tailwind CSS v4 e CSS próprio para tokens visuais.
 - SPA estática, sem chamadas de backend; `localStorage` para preferências/PIN e IndexedDB para registos e anexos grandes, com fallback local.
 - Dados funcionais tipados e lógica monetária em módulos separados da UI.
+- A UI usa o contrato `FinanceRepository`, cuja implementação actual (`LocalFinanceRepository`) delega para IndexedDB e fallback localStorage. Esta primeira fase não contém backend, autenticação ou sincronização.
+- Evolução futura: adicionar adaptadores remotos e contexto de identidade atrás do mesmo contrato, com dados isolados por utilizador, migrações de esquema e política explícita de conflitos; preservar os módulos de domínio e a UI. Nenhuma chamada remota é feita nesta versão.
 - Tesseract.js para OCR local de imagens; PDF.js para texto embutido e renderização da primeira página para OCR básico.
 - Manifesto e service worker próprios; GitHub Actions gera `dist` para GitHub Pages.
 - Estrutura: `src/domain` (tipos e regras), `src/lib` (persistência/OCR/exportação), `src/components`, `src/App.tsx`.

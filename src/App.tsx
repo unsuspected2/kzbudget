@@ -4,7 +4,10 @@ import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, Check, CircleAlert, 
 import type { AppData, Currency, Loan, LoanType, Movement, Receipt } from './domain/types';
 import { CATEGORIES, initialData } from './domain/types';
 import { balanceFor, expenseSummary, id, loanRemaining, loanStatus, money, protectedByCurrency, savingsBalance, today, totalByCurrency, withinDays } from './domain/finance';
-import { loadData, loadFile, saveData, saveFile } from './lib/storage';
+import * as localStorageAdapter from './lib/storage';
+import { LocalFinanceRepository } from './lib/repository';
+const repository = new LocalFinanceRepository(localStorageAdapter);
+const { load: loadData, loadAttachment: loadFile, save: saveData, saveAttachment: saveFile } = repository;
 import './style.css';
 
 type Tab = 'home' | 'wallets' | 'loans' | 'receipts' | 'settings';

@@ -1,0 +1,8 @@
+packages:
+  - .
+onlyBuiltDependencies:
+  - esbuild
+ignoredBuiltDependencies:
+  - pdfjs-dist
+  - sharp
+  - tesseract.js

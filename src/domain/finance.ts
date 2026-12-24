@@ -16,8 +16,16 @@ export function savingsBalance(data: AppData, bucketId: string): number {
   const bucket = data.savings.find(x => x.id === bucketId); if (!bucket) return 0;
   return data.movements.reduce((sum, m) => m.kind === 'savings' && m.bucketId === bucketId ? sum + (m.savingsAction === 'deposit' ? m.amount : -m.amount) : sum, bucket.openingBalance);
 }
-export const loanRemaining = (data: AppData, loan: Loan) => Math.max(0, loan.amount - data.repayments.filter(r => r.loanId === loan.id).reduce((s, r) => s + r.amount, 0));
-export const loanStatus = (data: AppData, loan: Loan) => { const remaining = loanRemaining(data, loan); if (remaining <= 0) return 'Pago'; if (loan.dueDate && loan.dueDate < today()) return 'Em atraso'; return remaining < loan.amount ? 'Parcialmente pago' : 'Pendente'; };
+/** Valor a liquidar: capital mais o extra combinado. Registos antigos não têm `total`. */
+export const loanTotal = (loan: Loan) => loan.total ?? loan.amount;
+/** Calcula o total a partir de uma percentagem de juros ou de um valor exacto. Vazio = sem extra. */
+export const agreedTotal = (amount: number, mode: string, raw: string) => {
+  if (!raw.trim()) return amount;
+  const value = Number(raw.replace(',', '.'));
+  return mode === 'percent' ? Math.round(amount * (100 + value)) / 100 : value;
+};
+export const loanRemaining = (data: AppData, loan: Loan) => Math.max(0, loanTotal(loan) - data.repayments.filter(r => r.loanId === loan.id).reduce((s, r) => s + r.amount, 0));
+export const loanStatus = (data: AppData, loan: Loan) => { const remaining = loanRemaining(data, loan); if (remaining <= 0) return 'Pago'; if (loan.dueDate && loan.dueDate < today()) return 'Em atraso'; return remaining < loanTotal(loan) ? 'Parcialmente pago' : 'Pendente'; };
 export function totalByCurrency(data: AppData, currency: Currency) { return data.wallets.filter(w => w.currency === currency).reduce((s, w) => s + balanceFor(data, w.id), 0); }
 export function protectedByCurrency(data: AppData, currency: Currency) { return data.savings.filter(b => b.currency === currency).reduce((s, b) => s + savingsBalance(data, b.id), 0); }
 export const currencyLabel = (c: Currency) => c === 'AOA' ? 'Kz' : 'USD';

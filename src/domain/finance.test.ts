@@ -1,3 +1,4 @@
+import { available, listPrice, rentalDue } from './rental';
 import { describe, expect, it } from 'vitest';
 import { agreedTotal, balanceFor, loanRemaining, loanStatus, savingsBalance, totalByCurrency } from './finance';
 import { initialData } from './types';
@@ -9,4 +10,5 @@ describe('regras de saldo Kwanza', () => {
   it('calcula corretamente saldo em aberto e pagamento total ou parcial', () => { const d=base();const loan={id:'l',person:'Ana',type:'lent' as const,amount:5000,currency:'AOA' as const,walletId:'bai',createdAt:'2025-01-01',notes:''};d.repayments=[{id:'r',loanId:'l',amount:2000,date:'2025-01-02'}];expect(loanRemaining(d,loan)).toBe(3000);expect(loanStatus(d,loan)).toBe('Parcialmente pago'); });
   it('trata o saldo já liquidado como zero', () => { const d=base();d.repayments=[{id:'r',loanId:'l',amount:5000,date:'2025-01-02'}];const loan={id:'l',person:'Ana',type:'debt' as const,amount:5000,currency:'AOA' as const,walletId:'bai',createdAt:'2025-01-01',notes:''};expect(loanRemaining(d,loan)).toBe(0);expect(loanStatus(d,loan)).toBe('Pago'); });
   it('calcula o total por percentagem ou valor exacto e abate os reembolsos sobre o total', () => { expect(agreedTotal(50000,'percent','50')).toBe(75000);expect(agreedTotal(200,'exact','230')).toBe(230);expect(agreedTotal(200,'percent','')).toBe(200); const d=base();const loan={id:'l',person:'Ana',type:'lent' as const,amount:50000,total:75000,currency:'AOA' as const,walletId:'bai',createdAt:'2025-01-01',notes:''};d.repayments=[{id:'r',loanId:'l',amount:50000,date:'2025-01-02'}];expect(loanRemaining(d,loan)).toBe(25000);expect(loanStatus(d,loan)).toBe('Parcialmente pago'); });
+  it('calcula stock disponível, preço do aluguer e valor em falta', () => { const d=base();const lines=[{itemId:'cadeira',qty:26,price:700}];d.rentals=[{id:'r',client:'C',lines,days:1,amount:18200,paid:9100,walletId:'bai',createdAt:'2026-01-01'}];expect(listPrice(lines,1)).toBe(18200);expect(rentalDue(d.rentals[0])).toBe(9100);expect(available(d,d.items[1])).toBe(74);d.rentals[0]={...d.rentals[0],returnedAt:'2026-01-02'};expect(available(d,d.items[1])).toBe(100); });
 });

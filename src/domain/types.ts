@@ -17,7 +17,7 @@ export const DEFAULT_WALLETS: Wallet[] = [
   { id: 'bai', name: 'BAI', label: 'Conta / cartão', currency: 'AOA', openingBalance: 0 },
   { id: 'bfa', name: 'BFA', label: 'Conta / cartão', currency: 'AOA', openingBalance: 0 },
   { id: 'multicaixa', name: 'Multicaixa Express', label: 'Pagamentos e transferências', currency: 'AOA', openingBalance: 0 },
-  { id: 'paypal', name: 'PayPal', label: 'Pagamentos internacionais', currency: 'USD', openingBalance: 0 },
+  { id: 'paypal', name: 'PayPay', label: 'Carteira digital', currency: 'AOA', openingBalance: 0 },
   { id: 'redotpay', name: 'RedotPay', label: 'Cartão USD / USDC', currency: 'USD', openingBalance: 0 },
 ];
 export const CATEGORIES = ['Fast Food', 'Combustível', 'Transporte', 'Carregamento móvel', 'Compras e lazer', 'Casa', 'Saúde', 'Salário', 'Trabalho', 'Outros'];

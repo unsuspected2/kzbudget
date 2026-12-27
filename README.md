@@ -29,4 +29,4 @@ Abra a URL publicada por HTTPS no Chrome/Android ou Safari/iOS. No Android escol
 
 ## Funcionalidades e privacidade
 
-Inclui carteiras BAI, BFA, Multicaixa Express, PayPal e RedotPay; movimentos pessoais/de trabalho, transferências internas, reservas, atalhos de despesas e carregamentos móveis, registo de dívidas/reembolsos, OCR de imagens/PDF, backup JSON e exportação CSV. Não existe sincronização entre dispositivos nem conta/backend nesta fase. O PIN é uma barreira visual e não encripta os dados guardados no dispositivo. Guarde os backups em segurança.
+Inclui carteiras BAI, BFA, Multicaixa Express, PayPay e RedotPay; movimentos pessoais/de trabalho, transferências internas, reservas, atalhos de despesas e carregamentos móveis, registo de dívidas/reembolsos, OCR de imagens/PDF, backup JSON e exportação CSV. Não existe sincronização entre dispositivos nem conta/backend nesta fase. O PIN é uma barreira visual e não encripta os dados guardados no dispositivo. Guarde os backups em segurança.

@@ -3,6 +3,7 @@ import type React from 'react';
 import { Plus } from 'lucide-react';
 import type { AppData, Movement, Rental } from '../domain/types';
 import { id, money } from '../domain/finance';
+import RentalCard from './RentalCard';
 import { available, listPrice, rentalDue, rentedOut } from '../domain/rental';
 
 type Props = { data: AppData; update: (fn: (d: AppData) => AppData) => void; flash: (text: string) => void };
@@ -19,8 +20,10 @@ export default function RentalPage({ data, update, flash }: Props) {
   const wallets = data.wallets.filter(w => w.currency === 'AOA');
   const lines = data.items.map(i => ({ itemId: i.id, qty: Number(qty[i.id] || 0), price: i.price })).filter(l => l.qty > 0);
   const table = listPrice(lines, Number(days) || 1);
+  const [showAll, setShowAll] = useState(false);
+  const [search, setSearch] = useState('');
   const open = data.rentals.filter(r => !r.returnedAt || rentalDue(r) > 0);
-  const closed = data.rentals.length - open.length;
+  const listed = (showAll ? data.rentals : open).filter(r => r.client.toLowerCase().includes(search.trim().toLowerCase()));
   const income = data.movements.filter(m => m.category === 'Aluguer' && sameMonth(m.createdAt)).reduce((s, m) => s + m.amount, 0);
   const spent = data.movements.filter(m => m.kind === 'expense' && m.tag === 'business' && sameMonth(m.createdAt) && wallets.some(w => w.id === m.walletId)).reduce((s, m) => s + m.amount, 0);
   const toReceive = data.rentals.reduce((s, r) => s + rentalDue(r), 0);
@@ -46,7 +49,7 @@ export default function RentalPage({ data, update, flash }: Props) {
     flash('Pagamento registado.');
   };
   const giveBack = (r: Rental) => { if (!window.confirm(`O material de ${r.client} já foi todo devolvido?`)) return; update(d => ({ ...d, rentals: d.rentals.map(x => (x.id === r.id ? { ...x, returnedAt: new Date().toISOString() } : x)) })); };
-  const cancel = (r: Rental) => { if (!window.confirm(`Anular o aluguer de ${r.client}? Os pagamentos registados neste aluguer também são apagados.`)) return; update(d => ({ ...d, rentals: d.rentals.filter(x => x.id !== r.id), movements: d.movements.filter(m => m.rentalId !== r.id) })); };
+  const cancel = (r: Rental) => { if (!window.confirm(`Apagar o aluguer de ${r.client}? Os pagamentos registados neste aluguer também são apagados.`)) return; update(d => ({ ...d, rentals: d.rentals.filter(x => x.id !== r.id), movements: d.movements.filter(m => m.rentalId !== r.id) })); };
   const createExpense = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const f = new FormData(e.currentTarget); const amount = Number(f.get('amount'));
     if (!(amount > 0)) return flash('Introduza um valor válido.');
@@ -87,17 +90,12 @@ export default function RentalPage({ data, update, flash }: Props) {
 
     <div className="loan-stats">{data.items.map(i => <div className="panel" key={i.id}><span className="muted">{i.name}</span><strong>{available(data, i)} de {i.total}</strong><span className="muted">{rentedOut(data, i.id)} alugados</span></div>)}</div>
 
-    <section className="panel"><div className="section-head"><div><h2>Alugueres em aberto</h2><p>Por devolver ou por pagar.{closed > 0 ? ` ${closed} já concluídos.` : ''}</p></div></div>
-      {open.length === 0 ? <p className="muted">Sem alugueres em aberto.</p> : <div className="loan-list">{open.map(r => <article key={r.id} style={{ borderTop: '1px solid var(--border)', padding: '12px 0', display: 'grid', gap: 6 }}>
-        <b>{r.client}</b>
-        <span className="muted">{r.lines.map(l => `${l.qty} ${data.items.find(i => i.id === l.itemId)?.name.toLowerCase()}`).join(', ')} · {new Date(r.createdAt).toLocaleDateString('pt-PT')}</span>
-        <span>Pago {money(r.paid, 'AOA')} de {money(r.amount, 'AOA')}{r.returnedAt ? ' · devolvido' : ''}</span>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {rentalDue(r) > 0 && <button className="mini-button" onClick={() => receive(r)}>Receber pagamento</button>}
-          {!r.returnedAt && <button className="mini-button" onClick={() => giveBack(r)}>Material devolvido</button>}
-          <button className="mini-button" onClick={() => cancel(r)}>Anular</button>
-        </div>
-      </article>)}</div>}
+    <section className="panel"><div className="section-head"><div><h2>{showAll ? 'Todos os clientes' : 'Alugueres em aberto'}</h2><p>{new Set(data.rentals.map(r => r.client.trim().toLowerCase())).size} clientes · {data.rentals.length} alugueres</p></div></div>
+      <div className="form-stack" style={{ marginBottom: 8 }}>
+        <button className="secondary" onClick={() => setShowAll(v => !v)}>{showAll ? 'Ver só os em aberto' : 'Ver todos, incluindo concluídos'}</button>
+        <input aria-label="Procurar cliente" placeholder="Procurar cliente" value={search} onChange={e => setSearch(e.target.value)} />
+      </div>
+      {listed.length === 0 ? <p className="muted">Sem alugueres para mostrar.</p> : <div className="loan-list">{listed.map(r => <RentalCard key={r.id} rental={r} data={data} update={update} flash={flash} onReceive={() => receive(r)} onReturn={() => giveBack(r)} onCancel={() => cancel(r)} />)}</div>}
     </section>
   </>;
 }
